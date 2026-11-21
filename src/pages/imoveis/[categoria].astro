@@ -1,0 +1,114 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import ImovelCard from "../../components/ImovelCard.astro";
+import { sanityClient } from "../../lib/sanity";
+import { Briefcase, Trees, Building2 } from "@lucide/astro";
+
+// Gera as rotas estáticas para cada categoria existente no Sanity
+export async function getStaticPaths() {
+  const categorias = ["residencial", "comercial", "rural"];
+  
+  // Opcional: Buscar dinamicamente do Sanity se houver novas categorias no futuro
+  // const categorias = await sanityClient.fetch(`*[_type == "imovel"].categoria`);
+
+  return categorias.map((categoria) => ({
+    params: { categoria },
+    props: { categoria },
+  }));
+}
+
+const { categoria } = Astro.props;
+
+// Busca os imóveis da categoria específica
+const imoveis = await sanityClient.fetch(
+  `*[_type == "imovel" && categoria == $categoria] | order(_createdAt desc){
+    _id, titulo, slug, categoria, finalidade, destaque, preco,
+    bairro, cidade, quartos, suites, banheiros, areaUtil, areaTerreno,
+    galeria,
+    "descricaoTexto": pt::text(descricao)
+  }`,
+  { categoria }
+);
+
+// Configuração visual e de texto para cada categoria
+const configCategoria = {
+  residencial: {
+    titulo: "Residênciais",
+    subtitulo: "Portfólio Residencial",
+    descricao: "Casas, apartamentos, penthouses e residências de alto padrão selecionadas pela curadoria Sweet Home.",
+    Icone: Building2,
+  },
+  comercial: {
+    titulo: "Comerciais",
+    subtitulo: "Portfólio Corporativo",
+    descricao: "Salas corporativas, lajes inteiras, galpões logísticos e pontos comerciais estratégicos.",
+    Icone: Briefcase,
+  },
+  rural: {
+    titulo: "Rurais",
+    subtitulo: "Portfólio Rural",
+    descricao: "Fazendas produtivas, haras, sítios de recreio e áreas com aptidão agrícola.",
+    Icone: Trees,
+  },
+};
+
+const config = configCategoria[categoria] || configCategoria.residencial;
+const IconeCategoria = config.Icone;
+---
+
+<Layout title={`Imóveis ${config.titulo} | Sweet Home Imóveis`}>
+  <Header />
+  
+  <main class="pt-20">
+    <!-- Hero Section -->
+    <section class="bg-sh-dark text-sh-cream py-16 sm:py-24 relative overflow-hidden">
+      <div class="absolute inset-0 opacity-5">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+      </div>
+      
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="p-3 bg-sh-olive/30 rounded-xl text-sh-tan">
+            <IconeCategoria class="w-6 h-6" />
+          </div>
+          <span class="text-xs font-bold uppercase tracking-widest text-sh-tan">
+            {config.subtitulo}
+          </span>
+        </div>
+        
+        <h1 class="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold uppercase mt-2 leading-tight">
+          Imóveis <span class="text-sh-tan italic font-serif lowercase font-normal">{config.titulo}</span>
+        </h1>
+        
+        <p class="text-sh-cream/80 max-w-2xl mt-4 font-light text-base sm:text-lg leading-relaxed">
+          {config.descricao}
+        </p>
+      </div>
+    </section>
+
+    <!-- Listagem de Imóveis -->
+    <section class="py-16 sm:py-20 bg-brand-cream min-h-[50vh]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        {imoveis.length === 0 ? (
+          <div class="text-center py-20">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-sh-olive/10 text-sh-olive mb-4">
+              <IconeCategoria class="w-8 h-8" />
+            </div>
+            <h3 class="font-heading text-2xl font-bold text-sh-dark uppercase">Nenhum imóvel cadastrado</h3>
+            <p class="text-gray-500 mt-2">Novos ativos {config.titulo.toLowerCase()} serão adicionados em breve.</p>
+          </div>
+        ) : (
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {imoveis.map((imovel) => <ImovelCard imovel={imovel} />)}
+          </div>
+        )}
+
+      </div>
+    </section>
+  </main>
+  
+  <Footer />
+</Layout>
