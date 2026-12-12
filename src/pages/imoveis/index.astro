@@ -6,20 +6,34 @@ import ImovelCard from "../../components/ImovelCard.astro";
 import { sanityClient } from "../../lib/sanity";
 import { Search, SlidersHorizontal } from "@lucide/astro";
 
-// Busca todos os imóveis, ordenados pelos mais recentes
-const imoveis = await sanityClient.fetch(
-  `*[_type == "imovel"] | order(_createdAt desc){
+// 1. Captura os parâmetros da URL enviados pelo formulário
+const url = new URL(Astro.request.url);
+const finalidade = url.searchParams.get("finalidade") || "";
+const localizacao = url.searchParams.get("localizacao") || "";
+const categoria = url.searchParams.get("categoria") || "";
+const quartos = url.searchParams.get("quartos") || "";
+
+// 2. Monta a query do Sanity dinamicamente (Groq Parameters)
+const query = `*[
+  _type == "imovel" 
+  && (${finalidade ? `finalidade == "${finalidade}"` : "true"})
+  && (${categoria ? `categoria == "${categoria}"` : "true"})
+  && (${quartos ? `quartos >= ${Number(quartos)}` : "true"})
+  && (${localizacao ? `(bairro match "*${localizacao}*" || cidade match "*${localizacao}*" || codigo match "*${localizacao}*")` : "true"})
+  ] | order(_createdAt desc){
     _id, titulo, slug, categoria, finalidade, destaque, preco,
     bairro, cidade, quartos, suites, banheiros, areaUtil, areaTerreno,
     galeria,
     "descricaoTexto": pt::text(descricao)
-  }`
-);
+    }`;
+
+// Busca todos os imóveis, ordenados pelos mais recentes
+const imoveis = await sanityClient.fetch(query);
 ---
 
 <Layout title="Catálogo Completo | Sweet Home Imóveis">
   <Header />
-  
+
   <main class="pt-20">
     <!-- Hero Section -->
     <section class="bg-sh-dark text-sh-cream py-16 sm:py-20 relative overflow-hidden">
@@ -31,47 +45,57 @@ const imoveis = await sanityClient.fetch(
           Catálogo Completo
         </h1>
         <p class="text-sh-cream/80 max-w-2xl mt-4 font-light text-base sm:text-lg leading-relaxed">
-          Explore toda a curadoria de imóveis da Sweet Home. De residências de alto padrão a propriedades rurais e lajes corporativas, encontre o espaço perfeito para o seu próximo passo.
+          Explore toda a curadoria de imóveis da Sweet Home. De residências de
+          alto padrão a propriedades rurais e lajes corporativas, encontre o
+          espaço perfeito para o seu próximo passo.
         </p>
       </div>
     </section>
 
     <!-- Filtros (UI) -->
-    <section class="bg-white border-b border-gray-200 sticky top-20 z-30 shadow-sm">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
-        <div class="flex gap-2 w-full sm:w-auto overflow-x-auto pb-2 sm:pb-0 custom-scrollbar">
-          <a href="/imoveis" class="px-4 py-2 rounded-lg bg-sh-dark text-sh-cream font-medium text-sm whitespace-nowrap">Todos</a>
-          <a href="/imoveis/residencial" class="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium text-sm whitespace-nowrap transition-colors">Residenciais</a>
-          <a href="/imoveis/comercial" class="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium text-sm whitespace-nowrap transition-colors">Comerciais</a>
-          <a href="/imoveis/rural" class="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium text-sm whitespace-nowrap transition-colors">Rurais</a>
-        </div>
-        <div class="text-sm text-gray-500 font-medium hidden sm:block">
-          {imoveis.length} {imoveis.length === 1 ? 'imóvel encontrado' : 'imóveis encontrados'}
-        </div>
-      </div>
-    </section>
-
-    <!-- Listagem de Imóveis -->
     <section class="py-12 sm:py-16 bg-brand-cream min-h-[50vh]">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {imoveis.length === 0 ? (
-          <div class="text-center py-20">
-            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-sh-olive/10 text-sh-olive mb-4">
-              <Search class="w-8 h-8" />
-            </div>
-            <h3 class="font-heading text-2xl font-bold text-sh-dark uppercase">Nenhum imóvel encontrado</h3>
-            <p class="text-gray-500 mt-2">Aguarde, novos imóveis estão a caminho.</p>
-          </div>
-        ) : (
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {imoveis.map((imovel) => <ImovelCard imovel={imovel} />)}
+        {(finalidade || localizacao || categoria || quartos) && (
+          <div class="mb-8 flex items-center gap-2 text-sm text-gray-600">
+            <span>Filtros ativos:</span>
+            {finalidade && (
+              <span class="bg-sh-dark/10 px-3 py-1 rounded-full font-medium capitalize">
+                {finalidade}
+              </span>
+            )}
+            {categoria && (
+              <span class="bg-sh-dark/10 px-3 py-1 rounded-full font-medium capitalize">
+                {categoria}
+              </span>
+            )}
+            {quartos && (
+              <span class="bg-sh-dark/10 px-3 py-1 rounded-full font-medium">
+                {quartos}+ quartos
+              </span>
+            )}
+            {localizacao && (
+              <span class="bg-sh-dark/10 px-3 py-1 rounded-full font-medium">
+                {localizacao}
+              </span>
+            )}
+            <a
+              href="/imoveis"
+              class="text-sh-rust hover:underline ml-auto font-semibold"
+            >
+              Limpar tudo
+            </a>
           </div>
         )}
 
+        <!-- Grid de imóveis -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {imoveis.map((imovel) => (
+            <ImovelCard imovel={imovel} />
+          ))}
+        </div>
       </div>
     </section>
   </main>
-  
+
   <Footer />
 </Layout>

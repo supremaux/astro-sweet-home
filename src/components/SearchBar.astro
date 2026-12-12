@@ -1,0 +1,142 @@
+---
+import { Tag, Key, Building, MapPin, Home, Bed, ChevronDown, Search } from "@lucide/astro";
+
+// Captura os valores atuais da URL (se existirem) para manter o formulário preenchido
+const url = new URL(Astro.request.url);
+const finalidadeAtual = url.searchParams.get("finalidade") || "venda";
+const localizacaoAtual = url.searchParams.get("localizacao") || "";
+const tipoAtual = url.searchParams.get("tipo") || "";
+const quartosAtual = url.searchParams.get("quartos") || "";
+---
+
+<section class="relative z-20 -mt-12 sm:-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+  <div class="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 lg:p-8 border border-brand-sand/20">
+    
+    <!-- Abas Comprar / Alugar -->
+    <div class="flex flex-wrap items-center gap-2 border-b border-gray-100 pb-4 mb-6">
+      <button 
+        type="button" 
+        data-finalidade="venda" 
+        class={`tab-btn px-5 py-2.5 rounded-lg font-medium text-sm sm:text-base transition-colors flex items-center gap-2 ${finalidadeAtual === 'venda' ? 'bg-brand-darkolive text-brand-cream' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'}`}
+      >
+        <Tag class={`w-4 h-4 ${finalidadeAtual === 'venda' ? 'text-brand-sand' : ''}`} />
+        <span>Comprar</span>
+      </button>
+      <button 
+        type="button" 
+        data-finalidade="aluguel" 
+        class={`tab-btn px-5 py-2.5 rounded-lg font-medium text-sm sm:text-base transition-colors flex items-center gap-2 ${finalidadeAtual === 'aluguel' ? 'bg-brand-darkolive text-brand-cream' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'}`}
+      >
+        <Key class={`w-4 h-4 ${finalidadeAtual === 'aluguel' ? 'text-brand-sand' : ''}`} />
+        <span>Alugar</span>
+      </button>
+      <a 
+        href="/contato" 
+        class="px-5 py-2.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium text-sm sm:text-base transition-colors flex items-center gap-2 ml-auto"
+      >
+        <Building class="w-4 h-4" />
+        <span>Anunciar</span>
+      </a>
+    </div>
+
+    <form action="/imoveis" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+      
+      <!-- Input Hidden para manter a Finalidade selecionada no envio -->
+      <input type="hidden" name="finalidade" id="finalidade-input" value={finalidadeAtual} />
+
+      <!-- Localização -->
+      <div class="sm:col-span-2 lg:col-span-4 space-y-1.5">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500">
+          Localização ou Código
+        </label>
+        <div class="relative">
+          <MapPin class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+          <input
+            type="text"
+            name="localizacao"
+            value={localizacaoAtual}
+            placeholder="Onde? Ex: Bairro, Cidade ou ID"
+            class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-sand text-sm"
+          />
+        </div>
+      </div>
+
+      <!-- Tipo de Imóvel -->
+      <div class="sm:col-span-1 lg:col-span-3 space-y-1.5">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500">
+          Categoria
+        </label>
+        <div class="relative">
+          <Home class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+          <select 
+            name="categoria" 
+            class="w-full pl-11 pr-8 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-sand text-sm appearance-none text-gray-700"
+          >
+            <option value="">Todos os tipos</option>
+            <option value="residencial" is:selected={tipoAtual === 'residencial'}>Residencial</option>
+            <option value="comercial" is:selected={tipoAtual === 'comercial'}>Comercial</option>
+            <option value="rural" is:selected={tipoAtual === 'rural'}>Rural</option>
+          </select>
+          <ChevronDown class="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+        </div>
+      </div>
+
+      <!-- Dormitórios -->
+      <div class="sm:col-span-1 lg:col-span-2 space-y-1.5">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500">
+          Dormitórios
+        </label>
+        <div class="relative">
+          <Bed class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+          <select 
+            name="quartos" 
+            class="w-full pl-11 pr-8 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-sand text-sm appearance-none text-gray-700"
+          >
+            <option value="">Qualquer</option>
+            <option value="1" is:selected={quartosAtual === '1'}>1+ Quarto</option>
+            <option value="2" is:selected={quartosAtual === '2'}>2+ Quartos</option>
+            <option value="3" is:selected={quartosAtual === '3'}>3+ Quartos</option>
+            <option value="4" is:selected={quartosAtual === '4'}>4+ Quartos</option>
+          </select>
+          <ChevronDown class="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+        </div>
+      </div>
+
+      <!-- Botão Buscar -->
+      <div class="sm:col-span-2 lg:col-span-3">
+        <button
+          type="submit"
+          class="w-full py-3.5 bg-brand-earth hover:bg-brand-darkolive text-white font-semibold rounded-xl transition-colors duration-300 shadow-md flex items-center justify-center gap-2"
+        >
+          <Search class="w-5 h-5" />
+          <span>Buscar Imóveis</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script is:inline>
+  // Lógica simples para alternar as abas de Venda/Aluguel e atualizar o input hidden
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const finalidade = btn.getAttribute('data-finalidade');
+      document.getElementById('finalidade-input').value = finalidade;
+
+      // Atualiza as classes visuais dos botões
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const isTarget = b === btn;
+        b.classList.toggle('bg-brand-darkolive', isTarget);
+        b.classList.toggle('text-brand-cream', isTarget);
+        b.classList.toggle('bg-gray-100', !isTarget);
+        b.classList.toggle('hover:bg-gray-200', !isTarget);
+        b.classList.toggle('text-gray-700', !isTarget);
+        
+        const icon = b.querySelector('svg');
+        if (icon) {
+          icon.classList.toggle('text-brand-sand', isTarget);
+        }
+      });
+    });
+  });
+</script>
