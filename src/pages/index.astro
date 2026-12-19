@@ -54,6 +54,7 @@ const imoveisDestaque: any[] = await sanityClient.fetch(
     <!-- Barra de busca de imóveis -->
     <SearchBar />
 
+    <!-- Números da Sweet Home -->
     <section class="py-16 sm:py-24 bg-brand-cream">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 bg-brand-darkolive text-brand-cream rounded-3xl p-6 sm:p-10 shadow-xl">
@@ -362,7 +363,7 @@ const imoveisDestaque: any[] = await sanityClient.fetch(
 
     <!-- CONTACT SECTION (CONTATO) -->
     <section id="contato" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-      <div class="bg-gradient-to-br from-sh-dark to-sh-darker rounded-3xl overflow-hidden shadow-2xl border border-sh-olive/30 p-8 sm:p-12">
+      <div class="bg-linear-to-br from-sh-dark to-sh-darker rounded-3xl overflow-hidden shadow-2xl border border-sh-olive/30 p-8 sm:p-12">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div class="lg:col-span-5 text-sh-cream space-y-6">
             <span class="text-xs font-bold uppercase tracking-widest text-sh-tan">
@@ -410,26 +411,40 @@ const imoveisDestaque: any[] = await sanityClient.fetch(
 
           <!-- Form -->
           <div class="lg:col-span-7 bg-sh-cream p-6 sm:p-8 rounded-2xl text-sh-dark shadow-lg">
-            <form onsubmit="handleContactSubmit(event)" class="space-y-4">
+            <form id="contact-form" novalidate class="space-y-4">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-sh-dark mb-1">
+                  <label
+                    for="cf-nome"
+                    class="block text-xs font-bold uppercase tracking-wider text-sh-dark mb-1"
+                  >
                     Nome Completo
                   </label>
                   <input
+                    id="cf-nome"
+                    name="nome"
                     type="text"
                     required
+                    minlength="3"
+                    autocomplete="name"
                     placeholder="Seu nome"
                     class="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 focus:border-sh-rust focus:ring-2 focus:ring-sh-rust/20 outline-none text-sm font-medium"
                   />
                 </div>
                 <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-sh-dark mb-1">
+                  <label
+                    for="cf-telefone"
+                    class="block text-xs font-bold uppercase tracking-wider text-sh-dark mb-1"
+                  >
                     Telefone / WhatsApp
                   </label>
                   <input
+                    id="cf-telefone"
+                    name="telefone"
                     type="tel"
                     required
+                    inputmode="tel"
+                    autocomplete="tel"
                     placeholder="(00) 00000-0000"
                     class="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 focus:border-sh-rust focus:ring-2 focus:ring-sh-rust/20 outline-none text-sm font-medium"
                   />
@@ -438,21 +453,34 @@ const imoveisDestaque: any[] = await sanityClient.fetch(
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-sh-dark mb-1">
+                  <label
+                    for="cf-email"
+                    class="block text-xs font-bold uppercase tracking-wider text-sh-dark mb-1"
+                  >
                     E-mail
                   </label>
                   <input
+                    id="cf-email"
+                    name="email"
                     type="email"
                     required
+                    autocomplete="email"
                     placeholder="seuemail@exemplo.com"
                     class="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 focus:border-sh-rust focus:ring-2 focus:ring-sh-rust/20 outline-none text-sm font-medium"
                   />
                 </div>
                 <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-sh-dark mb-1">
+                  <label
+                    for="cf-interesse"
+                    class="block text-xs font-bold uppercase tracking-wider text-sh-dark mb-1"
+                  >
                     Interesse
                   </label>
-                  <select class="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 focus:border-sh-rust focus:ring-2 focus:ring-sh-rust/20 outline-none text-sm font-medium">
+                  <select
+                    id="cf-interesse"
+                    name="interesse"
+                    class="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 focus:border-sh-rust focus:ring-2 focus:ring-sh-rust/20 outline-none text-sm font-medium"
+                  >
                     <option value="comprar">Comprar Imóvel</option>
                     <option value="alugar">Alugar Imóvel</option>
                     <option value="vender">Anunciar Imóvel</option>
@@ -462,10 +490,15 @@ const imoveisDestaque: any[] = await sanityClient.fetch(
               </div>
 
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-sh-dark mb-1">
+                <label
+                  for="cf-mensagem"
+                  class="block text-xs font-bold uppercase tracking-wider text-sh-dark mb-1"
+                >
                   Mensagem
                 </label>
                 <textarea
+                  id="cf-mensagem"
+                  name="mensagem"
                   rows="3"
                   placeholder="Como podemos lhe ajudar hoje?"
                   class="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 focus:border-sh-rust focus:ring-2 focus:ring-sh-rust/20 outline-none text-sm font-medium resize-none"
@@ -473,11 +506,20 @@ const imoveisDestaque: any[] = await sanityClient.fetch(
               </div>
 
               <button
+                id="cf-submit"
                 type="submit"
-                class="w-full bg-sh-rust hover:bg-sh-dark text-white font-heading uppercase font-bold py-4 rounded-xl text-base tracking-wider transition-all shadow-md"
+                class="w-full bg-sh-rust hover:bg-sh-dark text-white font-heading uppercase font-bold py-4 rounded-xl text-base tracking-wider transition-all shadow-md disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 Enviar Mensagem
               </button>
+
+              <!-- Feedback acessível -->
+              <p
+                id="cf-feedback"
+                role="status"
+                aria-live="polite"
+                class="hidden text-sm font-medium rounded-xl px-4 py-3"
+              ></p>
             </form>
           </div>
         </div>
@@ -526,7 +568,7 @@ const imoveisDestaque: any[] = await sanityClient.fetch(
             <h3 class="text-2xl font-heading font-bold uppercase text-white">
               Unidade Central
             </h3>
-            <p class="text-gray-400 text-xs flex items-center gap-2">
+            <p class="text-gray-400 text-xs flex items-center gap-2 mt-2">
               <MapPin class="w-4 h-4 text-sh-tan shrink-0" />
               Av. Afonso Pena, 4500 - Jardim dos Estados
             </p>
@@ -539,7 +581,7 @@ const imoveisDestaque: any[] = await sanityClient.fetch(
               Seg a Sex: 08h às 18h | Sáb: 08h às 12h
             </p>
             <a
-              href="https://maps.google.com"
+              href="https://maps.app.goo.gl/Mt7pGKQCPUmLBFKR6"
               target="_blank"
               class="w-full mt-2 inline-flex items-center justify-center gap-2 bg-sh-olive/30 hover:bg-sh-olive text-sh-cream py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
             >
@@ -571,7 +613,7 @@ const imoveisDestaque: any[] = await sanityClient.fetch(
             <h3 class="text-2xl font-heading font-bold uppercase text-white">
               Unidade Alphaville
             </h3>
-            <p class="text-gray-400 text-xs flex items-center gap-2">
+            <p class="text-gray-400 text-xs flex items-center gap-2 mt-2">
               <MapPin class="w-4 h-4 text-sh-tan shrink-0" />
               Via Park, 1200 - Cidade Jardim
             </p>
@@ -584,7 +626,7 @@ const imoveisDestaque: any[] = await sanityClient.fetch(
               Seg a Sáb: 08h às 19h
             </p>
             <a
-              href="https://maps.google.com"
+              href="https://maps.app.goo.gl/mVPAbieVZFvfyauJ9"
               target="_blank"
               class="w-full mt-2 inline-flex items-center justify-center gap-2 bg-sh-olive/30 hover:bg-sh-olive text-sh-cream py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
             >
@@ -616,7 +658,7 @@ const imoveisDestaque: any[] = await sanityClient.fetch(
             <h3 class="text-2xl font-heading font-bold uppercase text-white">
               Unidade Campo & Agro
             </h3>
-            <p class="text-gray-400 text-xs flex items-center gap-2">
+            <p class="text-gray-400 text-xs flex items-center gap-2 mt-2">
               <MapPin class="w-4 h-4 text-sh-tan shrink-0" />
               Rod. BR-163, Km 04 - Polo Empresarial
             </p>
@@ -629,7 +671,7 @@ const imoveisDestaque: any[] = await sanityClient.fetch(
               Seg a Sex: 07:30 às 17:30
             </p>
             <a
-              href="https://maps.google.com"
+              href="https://maps.app.goo.gl/emGE1GaUaJaRmoDA8"
               target="_blank"
               class="w-full mt-2 inline-flex items-center justify-center gap-2 bg-sh-olive/30 hover:bg-sh-olive text-sh-cream py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
             >
@@ -645,3 +687,107 @@ const imoveisDestaque: any[] = await sanityClient.fetch(
     <Footer />
   </main>
 </Layout>
+
+<script>
+  // ⚠️ Troque aqui se o número institucional mudar
+  const WHATSAPP_NUMERO = "556733000000";
+
+  const INTERESSE_LABEL: Record<string, string> = {
+    comprar: "Comprar Imóvel",
+    alugar: "Alugar Imóvel",
+    vender: "Anunciar Imóvel",
+    outro: "Outros Assuntos",
+  };
+
+  function initContactForm() {
+    const form = document.getElementById(
+      "contact-form",
+    ) as HTMLFormElement | null;
+    if (!form) return;
+
+    const submitBtn = document.getElementById("cf-submit") as HTMLButtonElement;
+    const feedback = document.getElementById(
+      "cf-feedback",
+    ) as HTMLParagraphElement;
+
+    function showFeedback(message: string, type: "success" | "error") {
+      feedback.textContent = message;
+      feedback.classList.remove(
+        "hidden",
+        "bg-green-100",
+        "text-green-800",
+        "bg-red-100",
+        "text-red-800",
+      );
+      if (type === "success") {
+        feedback.classList.add("bg-green-100", "text-green-800");
+      } else {
+        feedback.classList.add("bg-red-100", "text-red-800");
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      // Validação nativa (required, type=email, minlength...)
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        showFeedback(
+          "Por favor, preencha os campos obrigatórios corretamente.",
+          "error",
+        );
+        return;
+      }
+
+      const data = new FormData(form);
+      const nome = String(data.get("nome") ?? "").trim();
+      const telefone = String(data.get("telefone") ?? "").trim();
+      const email = String(data.get("email") ?? "").trim();
+      const interesse = String(data.get("interesse") ?? "outro");
+      const mensagem = String(data.get("mensagem") ?? "").trim();
+
+      const interesseLabel = INTERESSE_LABEL[interesse] ?? "Outros Assuntos";
+
+      // Monta a mensagem pré-formatada (quebras de linha viram %0A via encodeURIComponent)
+      const linhas = [
+        "Olá! Vim pelo site da Sweet Home Imóveis.",
+        "",
+        `*Nome:* ${nome}`,
+        `*Telefone:* ${telefone}`,
+        `*E-mail:* ${email}`,
+        `*Interesse:* ${interesseLabel}`,
+        mensagem ? `*Mensagem:* ${mensagem}` : "",
+      ].filter((l) => l !== undefined);
+
+      const texto = linhas.join("\n").trim();
+      const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(texto)}`;
+
+      // Abre o WhatsApp em nova aba
+      window.open(url, "_blank", "noopener,noreferrer");
+
+      // Feedback + trava temporária contra duplo clique
+      showFeedback(
+        "Tudo certo! Abrimos o WhatsApp em outra aba — toque em *Enviar* para concluir.",
+        "success",
+      );
+
+      submitBtn.disabled = true;
+      const originalLabel = submitBtn.textContent;
+      submitBtn.textContent = "Abrindo WhatsApp...";
+      setTimeout(() => {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalLabel;
+      }, 4000);
+
+      // (Opcional) Limpa o form após sucesso — descomente se quiser
+      // form.reset()
+    });
+  }
+
+  // Roda após o DOM estar pronto (Astro com View Transitions pode reexecutar)
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initContactForm);
+  } else {
+    initContactForm();
+  }
+</script>
